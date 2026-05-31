@@ -184,7 +184,7 @@ def _bg_prefetch(page: int, all_ids: list[str]):
 # CORS
 # ════════════════════════════════════════════════
 
-allowed_origins = [settings.FRONTEND_URL]
+allowed_origins = [settings.FRONTEND_URL.rstrip("/")]
 if not settings.is_production:
     allowed_origins += ["http://localhost:5173", "http://localhost:3000"]
 
