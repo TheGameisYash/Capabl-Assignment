@@ -22,6 +22,7 @@ class Settings:
     GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
     GROQ_MODEL: str = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
 
+    GOOGLE_CREDENTIALS_JSON: str = os.getenv("GOOGLE_CREDENTIALS_JSON", "")
     GOOGLE_CREDENTIALS_PATH: str = os.getenv("GOOGLE_CREDENTIALS_PATH", "credentials.json")
     TOKEN_PATH: str = os.getenv("TOKEN_PATH", "token.json")
     EMAIL_FETCH_COUNT: int = int(os.getenv("EMAIL_FETCH_COUNT", "50"))
@@ -51,8 +52,18 @@ class Settings:
         if not self.GROQ_API_KEY:
             errors.append("GROQ_API_KEY is not set")
 
-        if not os.path.exists(self.GOOGLE_CREDENTIALS_PATH):
-            errors.append(f"Google credentials file not found at: {self.GOOGLE_CREDENTIALS_PATH}")
+        # In production, we might pass credentials via JSON string directly
+        if self.GOOGLE_CREDENTIALS_JSON:
+            try:
+                import json
+                # Write the JSON string to the credentials file so Flow can use it
+                creds_data = json.loads(self.GOOGLE_CREDENTIALS_JSON)
+                with open(self.GOOGLE_CREDENTIALS_PATH, "w") as f:
+                    json.dump(creds_data, f)
+            except Exception as e:
+                errors.append(f"Invalid GOOGLE_CREDENTIALS_JSON: {e}")
+        elif not os.path.exists(self.GOOGLE_CREDENTIALS_PATH):
+            errors.append(f"Google credentials file not found at: {self.GOOGLE_CREDENTIALS_PATH} and GOOGLE_CREDENTIALS_JSON not set")
 
         if self.EMAIL_FETCH_COUNT <= 0:
             errors.append("EMAIL_FETCH_COUNT must be greater than 0")
